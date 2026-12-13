@@ -26,7 +26,7 @@
 				<key>Comment</key>
 				<string>SSDT-AWAC - insurance for the Q270 legacy RTC/AWAC clock (official sample SSDT-AWAC-DISABLE). If the machine hangs or misbehaves at early boot, disable this entry first.</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>SSDT-AWAC.aml</string>
 			</dict>
@@ -40,9 +40,9 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>SSDT-GPRW-XDCI - anti instant-wake hotpatch: rewrites _PRW GPE 0x0D/0x6D to 0 (XDCI). REQUIRES the _PRW-&gt;XPRW rename patch below. Verify against the real DSDT on the machine; if no _PRW matches it is a harmless no-op. Source .dsl sits next to the .aml.</string>
+				<string>Disabled: paired with the _PRW-&gt;XPRW rename. Without that rename this table cannot resolve XPRW and ACPI load would fail. File kept for reference.</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>SSDT-GPRW-XDCI.aml</string>
 			</dict>
@@ -57,11 +57,11 @@
 				<key>BaseSkip</key>
 				<integer>0</integer>
 				<key>Comment</key>
-				<string>_PRW -&gt; XPRW rename (required by SSDT-GPRW-XDCI.aml; GPRW/GPRW-style anti instant-wake fix, community 0D/6D method)</string>
+				<string>Disabled: global _PRW-&gt;XPRW rename drops _PRW from every device. The paired SSDT-GPRW-XDCI is also malformed (2-arg _PRW at root scope; ACPI requires 0-arg returning a Package). Restores native ACPI wake behaviour.</string>
 				<key>Count</key>
 				<integer>0</integer>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Find</key>
 				<data>
 				X1BSVw==
@@ -131,9 +131,9 @@
 			<key>EnableSafeModeSlide</key>
 			<true/>
 			<key>EnableWriteUnprotector</key>
-			<true/>
+			<false/>
 			<key>FixupAppleEfiImages</key>
-			<true/>
+			<false/>
 			<key>ForceBooterSignature</key>
 			<false/>
 			<key>ForceExitBootServices</key>
@@ -164,52 +164,25 @@
 	<dict>
 		<key>Add</key>
 		<dict>
+			<key>PciRoot(0x0)/Pci(0x1B,0x0)/Pci(0x0,0x0)</key>
+			<dict>
+				<key>built-in</key>
+				<data>
+				MDA=
+				</data>
+			</dict>
 			<key>PciRoot(0x0)/Pci(0x1f,0x3)</key>
 			<dict>
-				<key>#NOTE</key>
-				<string>ALC294 layout-id 12 (authored by MacPeet for Lenovo M710Q, same Tiny platform; verified working on the M910Q EFI). The alcid=12 boot-arg below carries the same value as the robust primary path (Q270 HDAS sits at Pci(0x1f,0x3), not the Kaby-era 0x1b,0x0 used by the repos). Fallbacks if no audio: alcid=11, 13, 21, 15 (change BOTH this layout-id and the boot-arg).</string>
+				<key>alc-layout-id</key>
+				<integer>12</integer>
 				<key>hda-gfx</key>
 				<string>onboard-1</string>
-				<key>layout-id</key>
-				<integer>12</integer>
 			</dict>
 			<key>PciRoot(0x0)/Pci(0x2,0x0)</key>
 			<dict>
-				<key>#NOTE-1</key>
-				<string>[2026-11-14 MEASURED] UHD 630 native device-id 0x3E9B CONFIRMED WORKING: this QQLT drives a display over DP (H27T22 27-inch) in Windows. The "no-display ES" risk from v1 is resolved; no device-id spoof. DISPLAY CONNECTOR MAPPING STILL MUST BE CALIBRATED ON THE REAL MACHINE WITH HACKINTOOL. This config follows the M910Q repo + Dortania Coffee Lake desktop guide: platform-id 07009B3E drives displays from the UHD 630. The P320 Tiny has DP (x2) + optional HDMI; the M910Q EFI only patched con2 to HDMI (type 0x10) and left con0/con1 native - the same placeholder is used below.</string>
-				<key>#NOTE-2</key>
-				<string>IF YOU GET A BLACK SCREEN ON FIRST BOOT: (1) try the other physical video port first, (2) unplug one display output and boot with a single DP cable, (3) if still black, add boot-arg igfxonln=1, (4) then re-map connectors with Hackintool and write real framebuffer-conX-* values here.</string>
-				<key>#NOTE-3</key>
-				<string>[2026-11-15] DVMT workaround: framebuffer-stolenmem 19MB + framebuffer-fbmem 9MB (Dortania standard values for DVMT Pre-Allocated 32MB). The P320 BIOS DVMT setting was never confirmed; without these patches macOS framebuffer init fails on 32MB DVMT and the screen stays black (with backlight) after the picker. If BIOS DVMT can be set to 64MB, these patches are redundant but harmless.</string>
-				<key>#device-id</key>
-				<string>NOT SET on purpose. [2026-11-14 MEASURED] QQLT UHD 630 native device-id 0x3E9B confirmed working over DP - no spoof needed. The M910Q repo spoofed device-id 923E0000 (0x3E92) for its 8700T ES - only add device-id=&lt;923E0000&gt; here as a fallback if the framebuffer misbehaves (black screen after the OpenCore picker).</string>
 				<key>AAPL,ig-platform-id</key>
 				<data>
 				BwCbPg==
-				</data>
-				<key>framebuffer-con2-enable</key>
-				<data>
-				AQAAAA==
-				</data>
-				<key>framebuffer-con2-type</key>
-				<data>
-				EAAAAA==
-				</data>
-				<key>framebuffer-fbmem</key>
-				<data>
-				AACQAA==
-				</data>
-				<key>framebuffer-patch-enable</key>
-				<data>
-				AQAAAA==
-				</data>
-				<key>framebuffer-stolenmem</key>
-				<data>
-				AAAwAQ==
-				</data>
-				<key>framebuffer-unifiedmem</key>
-				<data>
-				AAAAgA==
 				</data>
 				<key>hda-gfx</key>
 				<string>onboard-1</string>
@@ -230,7 +203,7 @@
 				<key>BundlePath</key>
 				<string>Lilu.kext</string>
 				<key>Comment</key>
-				<string>v1.7.2 - patch engine, must load first</string>
+				<string>V1.7.2 | v1.7.2 - patch engine, must load first</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -248,7 +221,7 @@
 				<key>BundlePath</key>
 				<string>VirtualSMC.kext</string>
 				<key>Comment</key>
-				<string>v1.3.8 - SMC emulator (plugin of Lilu)</string>
+				<string>V1.3.8 | v1.3.8 - SMC emulator (plugin of Lilu)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -266,7 +239,7 @@
 				<key>BundlePath</key>
 				<string>SMCProcessor.kext</string>
 				<key>Comment</key>
-				<string>v1.3.8 - CPU sensors (VirtualSMC plugin)</string>
+				<string>V1.3.8 | v1.3.8 - CPU sensors (VirtualSMC plugin)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -284,7 +257,7 @@
 				<key>BundlePath</key>
 				<string>SMCSuperIO.kext</string>
 				<key>Comment</key>
-				<string>v1.3.8 - fan/superIO sensors (VirtualSMC plugin)</string>
+				<string>V1.3.8 | v1.3.8 - fan/superIO sensors (VirtualSMC plugin)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -302,7 +275,7 @@
 				<key>BundlePath</key>
 				<string>WhateverGreen.kext</string>
 				<key>Comment</key>
-				<string>v1.7.1 - iGPU patches (Lilu plugin)</string>
+				<string>V1.7.1 | v1.7.1 - iGPU patches (Lilu plugin)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -320,7 +293,7 @@
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
-				<string>v1.9.8 - ALC294 audio, layout-id 12 (Lilu plugin)</string>
+				<string>V1.9.8 | v1.9.8 - ALC294 audio, layout-id 12 (Lilu plugin)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -338,7 +311,7 @@
 				<key>BundlePath</key>
 				<string>RestrictEvents.kext</string>
 				<key>Comment</key>
-				<string>v1.1.6 - MacBookPro16,1 CPU name / memory warnings fix (Lilu plugin)</string>
+				<string>v1.1.6 | kept for optional revpatch features (cpuname/memtab). Originally added to fix CPU name and memory warnings on MacBookPro16,1; model is now Macmini8,1</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -356,7 +329,7 @@
 				<key>BundlePath</key>
 				<string>NVMeFix.kext</string>
 				<key>Comment</key>
-				<string>v1.1.3 - NVMe power management</string>
+				<string>V1.1.3 | v1.1.3 - NVMe power management</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -374,7 +347,7 @@
 				<key>BundlePath</key>
 				<string>IntelMausi.kext</string>
 				<key>Comment</key>
-				<string>v1.0.8 - Intel I219-LM wired ethernet</string>
+				<string>V1.0.8 | v1.0.8 - Intel I219-LM wired ethernet</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -392,9 +365,9 @@
 				<key>BundlePath</key>
 				<string>USBToolBox.kext</string>
 				<key>Comment</key>
-				<string>v1.2.0 - USB mapping framework</string>
+				<string>V1.2.0 | v1.2.0 - USB mapping framework</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/USBToolBox</string>
 				<key>MaxKernel</key>
@@ -410,7 +383,25 @@
 				<key>BundlePath</key>
 				<string>UTBDefault.kext</string>
 				<key>Comment</key>
-				<string>USBToolBox default port map (codeless). TEMPORARY: replace with your own UTBMap.kext after mapping ports on the machine, then disable UTBDefault.</string>
+				<string>V1.0 | USBToolBox default port map (codeless). TEMPORARY: replace with your own UTBMap.kext after mapping ports on the machine, then disable UTBDefault.</string>
+				<key>Enabled</key>
+				<false/>
+				<key>ExecutablePath</key>
+				<string></string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>USBMap.kext</string>
+				<key>Comment</key>
+				<string>USB port map 9 ports verified 2026-12-13</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -428,7 +419,7 @@
 				<key>BundlePath</key>
 				<string>itlwm.kext</string>
 				<key>Comment</key>
-				<string>v2.3.0 - DEFAULT Intel WiFi driver for Sequoia (works with HeliPort app). Loads as an ethernet service; no native WiFi menu/AirDrop. [2026-11-14 MEASURED] Wireless card confirmed Intel Wireless-AC 8265, natively supported by itlwm v2.3.0.</string>
+				<string>V2.3.0 | v2.3.0 - DEFAULT Intel WiFi driver for Sequoia (works with HeliPort app). Loads as an ethernet service; no native WiFi menu/AirDrop. [2026-11-14 MEASURED] Wireless card confirmed Intel Wireless-AC 8265, natively supported by itlwm v2.3.0.</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -446,7 +437,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>v2.3.0 Sonoma 14.4 build - DISABLED spare. There is NO official AirportItlwm Sequoia build; this Sonoma build may not load on Sequoia. To try it: disable itlwm above, enable this, reboot. Never enable both at once. [2026-11-14 MEASURED] Wireless card is Intel Wireless-AC 8265, which is also in AirportItlwm's supported list.</string>
+				<string>V2.3.0 | v2.3.0 Sonoma 14.4 build - DISABLED spare. There is NO official AirportItlwm Sequoia build; this Sonoma build may not load on Sequoia. To try it: disable itlwm above, enable this, reboot. Never enable both at once. [2026-11-14 MEASURED] Wireless card is Intel Wireless-AC 8265, which is also in AirportItlwm's supported list.</string>
 				<key>Enabled</key>
 				<false/>
 				<key>ExecutablePath</key>
@@ -464,7 +455,7 @@
 				<key>BundlePath</key>
 				<string>IntelBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>v2.4.0 - Intel Bluetooth firmware uploader</string>
+				<string>IntelBluetoothFirmware 2.5.4 | Sequoia-capable build (upstream v2.4.0 has no Sequoia support)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -482,7 +473,7 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher.kext</string>
 				<key>Comment</key>
-				<string>v2.4.0 - Intel Bluetooth patcher (Lilu plugin). NOTE: IntelBluetoothInjector is intentionally NOT included - it is not needed on macOS 12+.</string>
+				<string>IntelBTPatcher 2.5.4 | includes upstream 2024-06-24 Sequoia HCI memory descriptor fix; must be paired with IntelBluetoothFirmware 2.5.4</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -490,7 +481,25 @@
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
+				<string>21.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>BlueToolFixup.kext</string>
+				<key>Comment</key>
+				<string>v2.7.2 | Acidanthera BrcmPatchRAM - fixes third-party Bluetooth rejected by bluetoothd on macOS 12+ (required for Intel 8265)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/BlueToolFixup</string>
+				<key>MaxKernel</key>
 				<string></string>
+				<key>MinKernel</key>
+				<string>21.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -519,7 +528,7 @@
 		<key>Quirks</key>
 		<dict>
 			<key>AppleCpuPmCfgLock</key>
-			<true/>
+			<false/>
 			<key>AppleXcpmCfgLock</key>
 			<true/>
 			<key>AppleXcpmExtraMsrs</key>
@@ -533,7 +542,7 @@
 			<key>DisableIoMapper</key>
 			<true/>
 			<key>DisableIoMapperMapping</key>
-			<false/>
+			<true/>
 			<key>DisableLinkeditJettison</key>
 			<true/>
 			<key>DisableRtcChecksum</key>
@@ -561,9 +570,9 @@
 			<key>SetApfsTrimTimeout</key>
 			<integer>-1</integer>
 			<key>ThirdPartyDrives</key>
-			<false/>
-			<key>XhciPortLimit</key>
 			<true/>
+			<key>XhciPortLimit</key>
+			<false/>
 		</dict>
 		<key>Scheme</key>
 		<dict>
@@ -590,11 +599,11 @@
 			<key>HibernateSkipsPicker</key>
 			<false/>
 			<key>HideAuxiliary</key>
-			<true/>
+			<false/>
 			<key>InstanceIdentifier</key>
 			<string></string>
 			<key>LauncherOption</key>
-			<string>Disabled</string>
+			<string>Full</string>
 			<key>LauncherPath</key>
 			<string>Default</string>
 			<key>PickerAttributes</key>
@@ -646,7 +655,7 @@
 			<key>BlacklistAppleUpdate</key>
 			<true/>
 			<key>DmgLoading</key>
-			<string>Signed</string>
+			<string>Any</string>
 			<key>EnablePassword</key>
 			<false/>
 			<key>ExposeSensitiveData</key>
@@ -662,12 +671,41 @@
 			<key>ScanPolicy</key>
 			<integer>0</integer>
 			<key>SecureBootModel</key>
-			<string>Default</string>
+			<string>Disabled</string>
 			<key>Vault</key>
 			<string>Optional</string>
 		</dict>
 		<key>Serial</key>
 		<dict>
+			<key>Custom</key>
+			<dict>
+				<key>BaudRate</key>
+				<integer>115200</integer>
+				<key>ClockRate</key>
+				<integer>1843200</integer>
+				<key>DetectCable</key>
+				<false/>
+				<key>ExtendedTxFifoSize</key>
+				<integer>64</integer>
+				<key>FifoControl</key>
+				<integer>7</integer>
+				<key>LineControl</key>
+				<integer>3</integer>
+				<key>PciDeviceInfo</key>
+				<data>
+				/w==
+				</data>
+				<key>RegisterAccessWidth</key>
+				<integer>8</integer>
+				<key>RegisterBase</key>
+				<integer>1016</integer>
+				<key>RegisterStride</key>
+				<integer>1</integer>
+				<key>UseHardwareFlowControl</key>
+				<false/>
+				<key>UseMmio</key>
+				<false/>
+			</dict>
 			<key>Init</key>
 			<false/>
 			<key>Override</key>
@@ -718,14 +756,24 @@
 				<data>
 				Rg==
 				</data>
+				<key>bluetoothExternalDongleFailed</key>
+				<data>
+				AA==
+				</data>
+				<key>bluetoothInternalControllerInfo</key>
+				<data>
+				AAAAAAAAAAAAAAAAAAA=
+				</data>
 				<key>boot-args</key>
-				<string>keepsyms=1 alcid=12</string>
+				<string></string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
 				</data>
 				<key>prev-lang:kbd</key>
-				<string>en-US:0</string>
+				<data>
+				emgtSGFuczoyNTI=
+				</data>
 				<key>run-efi-updater</key>
 				<string>No</string>
 			</dict>
@@ -740,6 +788,8 @@
 			<array>
 				<string>boot-args</string>
 				<string>csr-active-config</string>
+				<string>bluetoothExternalDongleFailed</string>
+				<string>bluetoothInternalControllerInfo</string>
 			</array>
 		</dict>
 		<key>LegacyOverwrite</key>
@@ -778,8 +828,6 @@
 		<false/>
 		<key>Generic</key>
 		<dict>
-			<key>#SMBIOS-NOTE</key>
-			<string>PLACEHOLDER ONLY - NOT a real serial set. Before installing, generate your own MacBookPro16,1 serials with GenSMBIOS and replace exactly these four fields: SystemSerialNumber, MLB, SystemUUID, ROM. Current placeholders: SystemSerialNumber=OEM, SystemUUID=OEM, MLB=GENERATE-YOUR-OWN, ROM=empty (0 bytes). ROM takes 6 bytes: paste the hex string from GenSMBIOS output as Data.</string>
 			<key>AdviseFeatures</key>
 			<false/>
 			<key>MLB</key>
@@ -787,7 +835,7 @@
 			<key>MaxBIOSVersion</key>
 			<false/>
 			<key>ProcessorType</key>
-			<integer>3842</integer>
+			<integer>1537</integer>
 			<key>ROM</key>
 			<data>
 			</data>
@@ -796,7 +844,7 @@
 			<key>SystemMemoryStatus</key>
 			<string>Auto</string>
 			<key>SystemProductName</key>
-			<string>MacBookPro16,1</string>
+			<string>Macmini8,1</string>
 			<key>SystemSerialNumber</key>
 			<string>OEM</string>
 			<key>SystemUUID</key>
