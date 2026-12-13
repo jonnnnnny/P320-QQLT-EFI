@@ -23,6 +23,26 @@
 | 硬盘 | WD WDS100T2B0C 1TB NVMe；macOS 盘为 1TB（分盘双系统细节见安装流程） |
 | USB | 前 2 + 后 4 共 6 个 USB 3.0 Type-A 口（前面板无 Type-C）；映射见下 |
 
+## 功能状态（2026-12-13 实机）
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 核显加速 | ✅ 可用 | UHD 630 原生帧缓冲，1536MB 显存、Metal 3，DP 输出 2560×1440@59Hz |
+| 有线网 | ✅ 可用 | I219LM2 + IntelMausi |
+| WiFi | ✅ 可用 | AC 8265，itlwm + HeliPort 连网（系统里显示为以太网服务） |
+| 蓝牙 | ✅ 可用 | 可开启，内建口 HS03；耳机/鼠标配对稳定性未逐一实测 |
+| USB 口 | ✅ 可用 | 6 口 USB2 人格实测全通；9 口映射已装（SS01/SS02 两口 USB3 全速），待重启验证枚举 |
+| 系统更新 | ✅ 可用 | Sequoia 小版本更新实测到 15.7.3；EFI 落硬盘脱 U 盘启动 |
+| 声音 | ⏳ 待确认 | layout-id 12，内建输出/输入与 DP 音频设备已枚举；扬声器实际出声未确认 |
+| 睡眠/唤醒 | ⏳ 待确认 | 是否秒醒未实测；SSDT-GPRW-XDCI 在包内默认禁用，24 小时挂机建议关自动睡眠 |
+| 4 个口的 USB3 速度 | ❌ 暂不可用 | SS 人格未补测映射，插 USB3 设备只有 2.0 速度；补测方法见 USB 映射节 |
+| AirDrop / Handoff / Sidecar / 通用剪贴板 / Apple Watch 解锁 | ❌ 不可用 | Intel 网卡 + itlwm 硬限制；想要只能换博通免驱卡 |
+| 原生 WiFi 菜单 | ❌ 不可用 | AirportItlwm 无 Sequoia 版；社区 fork（原生菜单/AirDrop）为实验性质，未采用 |
+| HDMI 输出 | ❌ 无此口 | 本机只有 2×DP，HDMI 为选配未装 |
+| 风扇调速 | ❌ macOS 下不可调 | 风扇由 EC/BIOS 控制，SMC 写不进去；只能监控（Stats 等） |
+| Apple Intelligence | ❌ 不可用 | Intel 平台不支持 |
+| 升 Tahoe 26 | ❌ 不要升 | 本 EFI 按 Sequoia 组装 |
+
 ## 包内组件
 
 | 组件 | 版本 | 备注 |
