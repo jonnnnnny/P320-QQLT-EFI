@@ -1,7 +1,7 @@
 # P320 Tiny + QQLT 黑苹果安装全流程
 
 > 目标：联想 ThinkStation P320 Tiny（10MYS06B1M，主板 310C / Q270，魔改 BIOS）+ QQLT（9750H 转接 ES，6 核 12 线程，UHD 630）装 **macOS Sequoia 15**。
-> EFI 用本仓库的 **v3 实机优化版**（OpenCore 1.0.8，SMBIOS Macmini8,1，2026-12-13 实机验证运行 macOS 15.7.3）。本文档是 README 的安装执行版：README 讲"为什么"，这篇讲"先做什么、再做什么"。
+> EFI 用本仓库的 **v3 实机优化版**（OpenCore 1.0.8，SMBIOS Macmini8,1，2026-12-13 实机验证运行 macOS 15.7.3；2026-12-16 复核 USB 9 口映射重启枚举正常、蓝牙 AirPods 配对通过，EFI 无改动）。本文档是 README 的安装执行版：README 讲"为什么"，这篇讲"先做什么、再做什么"。
 > **先通读一遍再动手。**
 
 ## 0. 总览：8 个阶段
@@ -92,6 +92,7 @@ config 里的三码是占位符（Serial=`OEM`、MLB=`GENERATE-YOUR-OWN`、UUID=
 | DVMT Pre-Allocated | 能设设 64M+（Macmini8,1 原生帧缓冲下不是硬性要求） |
 | Fast Boot | 首装期关 |
 | BIOS 日期 | 确认是当天（换过 CMOS 电池会回到 2017 年，导致安装器报 damaged） |
+| 来电自启动（可选） | 电源菜单「电源恢复后状态」= 开机，且「增强的省电模式」= 关（打开会切待机电源致来电不自启，本机 2026-12-16 实测；关后待复测） |
 
 **不要点「恢复默认设置」。** 改完 F10 保存。
 
@@ -144,7 +145,7 @@ config 里的三码是占位符（Serial=`OEM`、MLB=`GENERATE-YOUR-OWN`、UUID=
 
 ### 8.3 （可选）补全 USB3 映射
 
-已含实测 9 口映射（蓝牙 HS03=255；6 个物理口 HS05/06/07/08/11/12 + SS01/SS02，类型 3）。其余 4 个口的 SS 人格未实测，插 USB3 设备只有 2.0 速度。补全：USB3 设备逐口插，看出现在哪个 SS 口，把确认的 SS 口加进 `USBMap.kext` 的 ports（总数 ≤15、类型标 3），重启验证。XhciPortLimit 保持关闭，不要开。
+已含实测 9 口映射（蓝牙 HS03=255；6 个物理口 HS05/06/07/08/11/12 + SS01/SS02，类型 3）。其余 4 个口的 SS 人格未实测，插 USB3 设备只有 2.0 速度。补全：USB3 设备逐口插，看出现在哪个 SS 口，把确认的 SS 口加进 `USBMap.kext` 的 ports（总数 ≤15、类型标 3），重启验证。XhciPortLimit 保持关闭，不要开。2026-12-16 重启实测 9 口枚举正常（HS03 内建 + 6 个 HS 口 + SS01/SS02）。
 
 ---
 
